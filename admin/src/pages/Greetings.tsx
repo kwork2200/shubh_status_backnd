@@ -130,12 +130,12 @@ export default function Greetings() {
           </div>
           <div className="flex flex-wrap gap-4 md:col-span-2"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isPremium} onChange={(e) => setForm({ ...form, isPremium: e.target.checked })} /> Premium</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Active</label></div>
           <div className="md:col-span-2 grid grid-cols-2 gap-3 rounded-xl bg-cream p-4">
-            <div className="text-xs font-semibold text-muted">Photo position</div>
-            <div className="text-xs font-semibold text-muted">Name position</div>
+            <div className="text-xs font-semibold text-muted">Photo position (%)</div>
+            <div className="text-xs font-semibold text-muted">Name position (%)</div>
             {(['x', 'y'] as const).map((k) => (
               <div key={`p${k}`} className="contents">
-                <label className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase text-muted">{k}<Input type="number" value={form.photoPosition[k]} onChange={(e) => setForm({ ...form, photoPosition: { ...form.photoPosition, [k]: Number(e.target.value) } })} placeholder={`photo ${k}`} /></label>
-                <label className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase text-muted">{k}<Input type="number" value={form.namePosition[k]} onChange={(e) => setForm({ ...form, namePosition: { ...form.namePosition, [k]: Number(e.target.value) } })} placeholder={`name ${k}`} /></label>
+                <label className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase text-muted">{k}<Input type="number" min={0} max={100} value={form.photoPosition[k]} onChange={(e) => setForm({ ...form, photoPosition: { ...form.photoPosition, [k]: Math.max(0, Math.min(100, Number(e.target.value))) } })} placeholder={`photo ${k}`} /></label>
+                <label className="flex min-w-0 items-center gap-2 text-xs font-bold uppercase text-muted">{k}<Input type="number" min={0} max={100} value={form.namePosition[k]} onChange={(e) => setForm({ ...form, namePosition: { ...form.namePosition, [k]: Math.max(0, Math.min(100, Number(e.target.value))) } })} placeholder={`name ${k}`} /></label>
               </div>
             ))}
           </div>

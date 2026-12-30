@@ -8,7 +8,7 @@ process.env.PUBLIC_BASE_URL = 'https://media.example.org';
 process.env.S3_BUCKET = '';
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:' + (process.env.TEST_MONGO_PORT || '27017') + '/notifications_' + randomUUID();
 const { createApp } = require('../dist/app');
-const { Admin, User, Campaign, Notification, NotificationTopic, Greeting } = require('../dist/models');
+const { Admin, User, Campaign, Notification, NotificationTopic, Greeting, Subscription } = require('../dist/models');
 const { signAccessToken } = require('../dist/services/authService');
 const fcm = require('../dist/services/fcmService');
 const { processDueNotifications } = require('../dist/services/campaignService');
@@ -40,6 +40,22 @@ test('topic preferences control inbox and push for manual, scheduled and publica
     assert.equal(response.status,status,path+' '+result.message);
     return result.data;
   };
+  const ad = { enabled:true, title:'Offer', text:'See more', button:'Open', link:'https://example.org' };
+  assert.equal((await call('app/config',undefined,users[0],'GET')).homeAd,null);
+  await call('ads',{...ad,link:'javascript:alert(1)'},admin,'PUT',400);
+  await call('ads',ad,admin,'PUT');
+  assert.deepEqual((await call('app/config',undefined,users[0],'GET')).homeAd,ad);
+  await call('ads',{...ad,enabled:false},admin,'PUT');
+  assert.equal((await call('app/config',undefined,users[0],'GET')).homeAd,null);
+  assert.equal((await call('ads',undefined,admin,'GET')).title,ad.title);
+  const topic = await NotificationTopic.findOne({key:'festivals'});
+  await call('notification-topics/'+topic.id,{name:{en:'Festivals & events'},order:2},admin,'PATCH');
+  assert.equal((await NotificationTopic.findById(topic.id)).key,'festivals');
+  await call('notification-topics/'+topic.id,{key:'events'},admin,'PATCH',409);
+  await Subscription.create({user:users[0]._id,status:'active',source:'manual',startedAt:new Date(Date.now()-86400000),expiresAt:new Date(Date.now()-1000)});
+  const expired = await call('subscriptions?status=expired',undefined,admin,'GET');
+  assert.equal(expired[0].status,'expired');
+  assert.equal(expired[0].user.status,'active');
   for (const [i,user] of users.entries()) {
     await call('devices',{platform:'android',token:'mock-device-'+i,notificationCard:i===1},user);
     await call('me/notification-settings',{preferredTime:'07:00',topics:[

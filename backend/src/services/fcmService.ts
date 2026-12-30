@@ -2,6 +2,7 @@ import fs from 'fs';
 import admin from 'firebase-admin';
 import env from '../config/env';
 import { logger } from '../config/logger';
+import { Device } from '../models';
 
 let initialized = false;
 
@@ -61,6 +62,19 @@ export async function sendPushToTokens(tokens: string[], title: string, body: st
       tokens: valid,
       ...(card ? cardContent(title, body, data) : pushContent(title, body, data)),
     });
+    const stale = response.responses.flatMap((item, index) =>
+      item.error?.code === 'messaging/registration-token-not-registered'
+        ? [valid[index]] : []);
+    if (stale.length) {
+      await Device.deleteMany({ token: { $in: stale } });
+    }
+    if (response.failureCount) {
+      logger.warn({
+        accepted: response.successCount,
+        rejected: response.failureCount,
+        reasons: response.responses.filter(item => item.error).map(item => item.error?.code),
+      }, 'FCM rejected notification');
+    }
     return { sent: response.successCount };
   } catch (error) {
     logger.warn({ error }, 'FCM send failed');

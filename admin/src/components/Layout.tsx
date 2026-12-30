@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Users, FolderTree, Image, CreditCard, Bell, FileText,
+  LayoutDashboard, Megaphone, Users, FolderTree, Image, CreditCard, Bell, FileText,
   Settings as SettingsIcon, Shield, Tags, LogOut, Menu, X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -16,6 +16,7 @@ const nav = [
   { to: '/subscriptions', label: 'Subscriptions', icon: CreditCard },
   { to: '/payments', label: 'Payments', icon: CreditCard, superOnly: true },
   { to: '/campaigns', label: 'Notifications', icon: Bell },
+  { to: '/ads', label: 'Ads', icon: Megaphone },
   { to: '/pages', label: 'Pages', icon: FileText },
   { to: '/settings', label: 'Settings', icon: SettingsIcon, superOnly: true },
   { to: '/admins', label: 'Admins', icon: Shield, superOnly: true },

@@ -15,6 +15,7 @@ import Campaigns from './pages/Campaigns';
 import Pages from './pages/Pages';
 import Settings from './pages/Settings';
 import Admins from './pages/Admins';
+import Ads from './pages/Ads';
 import Topics from './pages/Topics';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="/subscriptions" element={<Subscriptions />} />
             <Route path="/payments" element={<Payments />} />
             <Route path="/campaigns" element={<Campaigns />} />
+            <Route path="/ads" element={<Ads />} />
             <Route path="/pages" element={<Pages />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/admins" element={<Admins />} />

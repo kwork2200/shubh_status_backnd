@@ -30,6 +30,7 @@ router.get('/app/config', async (req, res, next) => {
     ]);
     const settings = { ...defaultSettings(), ...(settingsDoc || {}) };
     okResponse(res, {
+      homeAd: settingsDoc?.homeAd?.enabled ? settingsDoc.homeAd : null,
       languages: languages.map((l) => ({ code: l.code, nativeName: l.nativeName })),
       profileMenu: (settings.profileMenu as any[]).map((item) => ({ ...item, label: localize(item?.label, lang) })),
       support: (settings.support as any[]).map((item) => ({ ...item, label: localize(item?.label, lang) })),

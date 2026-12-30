@@ -9,6 +9,10 @@ router.use(requireAdmin);
 
 router.get('/subscriptions', async (req, res, next) => {
   try {
+    await Subscription.updateMany(
+      { status: { $in: ['trial', 'active', 'cancelled'] }, expiresAt: { $ne: null, $lte: new Date() } },
+      { $set: { status: 'expired' } },
+    );
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
     const filter: any = {};
@@ -23,9 +27,10 @@ router.get('/subscriptions', async (req, res, next) => {
     ]);
     list(res, items.map((sub: any) => ({
       id: String(sub._id),
-      user: sub.user ? { id: String(sub.user._id || sub.user), name: sub.user.name, phone: sub.user.phone } : undefined,
+      user: sub.user ? { id: String(sub.user._id || sub.user), name: sub.user.name, phone: sub.user.phone, status: sub.user.status || 'active' } : undefined,
       plan: sub.plan ? { id: String(sub.plan._id || sub.plan), name: sub.plan.name, period: sub.plan.period, price: sub.plan.price } : undefined,
       status: sub.status,
+      source: sub.source,
       startedAt: sub.startedAt,
       expiresAt: sub.expiresAt,
     })), page, total);

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import adsRoutes from './ads';
 import authRoutes from './auth';
 import dashboardRoutes from './dashboard';
 import userRoutes from './users';
@@ -17,6 +18,7 @@ import stringRoutes from './strings';
 const router = Router();
 
 router.use('/auth', authRoutes);
+router.use('/ads', adsRoutes);
 router.use('/stats', dashboardRoutes);
 router.use('/users', userRoutes);
 router.use('/categories', categoryRoutes);

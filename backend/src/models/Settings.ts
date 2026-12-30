@@ -3,6 +3,13 @@ import { Schema, model } from 'mongoose';
 const settingsSchema = new Schema(
   {
     key: { type: String, required: true, unique: true, default: 'app' },
+    homeAd: {
+      enabled: { type: Boolean, default: false },
+      title: { type: String, default: '' },
+      text: { type: String, default: '' },
+      button: { type: String, default: '' },
+      link: { type: String, default: '' },
+    },
     profileMenu: { type: Schema.Types.Mixed, default: [] },
     support: { type: Schema.Types.Mixed, default: [] },
     policies: { type: Schema.Types.Mixed, default: [] },

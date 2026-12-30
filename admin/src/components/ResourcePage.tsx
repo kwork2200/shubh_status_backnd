@@ -10,6 +10,7 @@ export type Field = {
   options?: { value: string; label: string }[] | (() => Promise<{ value: string; label: string }[]>);
   required?: boolean;
   placeholder?: string;
+  readOnlyOnEdit?: boolean;
 };
 
 export type Column = { key: string; label: string; render?: (item: any) => any };
@@ -205,7 +206,7 @@ export default function ResourcePage({ title, endpoint, columns, fields, initial
               ) : field.type === 'date' ? (
                 <Input type="datetime-local" value={form[field.key] ? String(form[field.key]).slice(0, 16) : ''} onChange={(e) => setField(field.key, e.target.value ? new Date(e.target.value).toISOString() : '')} />
               ) : (
-                <Input type={field.type === 'number' ? 'number' : field.type === 'password' ? 'password' : 'text'} value={form[field.key] ?? ''} onChange={(e) => setField(field.key, field.type === 'number' ? Number(e.target.value) : e.target.value)} placeholder={field.placeholder} />
+                <><Input type={field.type === 'number' ? 'number' : field.type === 'password' ? 'password' : 'text'} value={form[field.key] ?? ''} readOnly={Boolean(editing && field.readOnlyOnEdit)} onChange={(e) => setField(field.key, field.type === 'number' ? Number(e.target.value) : e.target.value)} placeholder={field.placeholder} />{editing && field.readOnlyOnEdit && <p className="mt-1 text-xs text-muted">Permanent key: edit the name, order or status below.</p>}</>
               )}
             </div>
           ))}

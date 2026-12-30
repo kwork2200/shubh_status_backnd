@@ -1,5 +1,6 @@
 import { Payment, Plan, Subscription } from '../models';
 import { idOf, subscriptionJSON } from '../utils/serializers';
+import { ApiError } from '../utils/errors';
 
 function periodMs(period: string) {
   return period === 'yearly' ? 365 * 24 * 60 * 60 * 1000 : 30 * 24 * 60 * 60 * 1000;
@@ -87,6 +88,9 @@ export async function activateSubscription(input: {
 }
 
 export async function manualPremium(userId: string, expiresAt: Date) {
+  if (!Number.isFinite(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) {
+    throw new ApiError(400, 'INVALID_EXPIRY', 'Premium expiry must be in the future');
+  }
   return activateSubscription({ userId, status: 'active', source: 'manual', expiresAt });
 }
 

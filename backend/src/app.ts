@@ -28,6 +28,15 @@ export function createApp() {
     setHeaders: (res) => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
   }));
 
+  app.get('/g/:id', (req, res) => {
+    const id = req.params.id;
+    if (!/^[0-9a-f]{24}$/i.test(id)) { res.sendStatus(404); return; }
+    const pkg = 'com.vapronix.shubhstatus.ai.video.photo.wishes.status.maker';
+    const store = 'https://play.google.com/store/apps/details?id=' + pkg;
+    const link = 'intent://post/' + id + '#Intent;scheme=shubhstatus;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+    res.type('html').send('<meta name="viewport" content="width=device-width,initial-scale=1"><title>Shubh Status</title><h1>Shubh Status</h1><p><a href="' + link + '">Open shared greeting</a></p><a href="' + store + '">Get the app on Google Play</a>');
+  });
+
   app.get('/health', (_req, res) => res.json({ success: true, data: { status: 'ok' } }));
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
   app.get('/api/docs.json', (_req, res) => res.json(swaggerDocument));

@@ -30,6 +30,12 @@ router.post('/', validate(topicSchema), async (req, res, next) => {
 
 router.patch('/:id', validate(topicSchema.partial()), async (req, res, next) => {
   try {
+    const current = await NotificationTopic.findById(req.params.id);
+    if (!current) throw new ApiError(404, 'TOPIC_NOT_FOUND', 'Topic not found');
+    if (req.body.key !== undefined && req.body.key !== current.key) {
+      throw new ApiError(409, 'TOPIC_KEY_FIXED', 'Topic key is permanent; edit its name instead');
+    }
+    delete req.body.key;
     const topic = await NotificationTopic.findByIdAndUpdate(req.params.id, { $set: req.body }, { new: true });
     if (!topic) throw new ApiError(404, 'TOPIC_NOT_FOUND', 'Topic not found');
     ok(res, adminDoc(topic.toObject()));
