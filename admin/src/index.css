@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream font-body text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3 { letter-spacing: -.025em; }
+  input[type="checkbox"] { @apply h-4 w-4 shrink-0 cursor-pointer accent-primary; }
+  button:focus-visible, a:focus-visible { @apply outline-2 outline-offset-2 outline-primary; }
+  button:disabled { @apply cursor-not-allowed; }
+  body:has(dialog[open]) { overflow: hidden; }
+  th { @apply whitespace-nowrap text-xs font-bold tracking-wide; }
+  td { @apply font-medium; }
+  tbody tr { @apply transition-colors hover:bg-cream/50; }
+  td:last-child { white-space: nowrap; }
+}
+
+@layer components {
+  .admin-field {
+    @apply block min-h-11 w-full min-w-0 max-w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base font-medium leading-5 text-ink outline-none transition-shadow placeholder:text-muted/70 hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:bg-cream disabled:opacity-70 sm:text-sm;
+  }
+  select.admin-field {
+    @apply cursor-pointer appearance-none pr-9;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+  textarea.admin-field { @apply resize-y leading-6; }
+  .admin-field[type="file"] {
+    @apply cursor-pointer truncate p-1.5 text-xs file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-peach file:px-3 file:py-2 file:font-bold file:text-link;
+  }
+  .admin-button { @apply min-h-10 shrink-0 whitespace-nowrap; }
+  .check-field { @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-2 text-sm font-semibold; }
+  .admin-dialog {
+    width: calc(100% - 1.5rem);
+    max-height: 90dvh;
+    scroll-padding-block: 5rem;
+    position: fixed;
+    inset: 0;
+    @apply m-auto overflow-y-auto overscroll-contain p-0;
+  }
+  .admin-dialog .grid > * { min-width: 0; }
+  .dialog-actions {
+    @apply sticky bottom-0 z-10 -mx-5 mt-6 flex justify-end gap-3 border-t border-border bg-card px-5 py-4 sm:-mx-7 sm:px-7;
+  }
+  .dialog-actions button { @apply min-h-11 flex-1 sm:min-w-24 sm:flex-none; }
+  main h1 + div:has(.admin-field) { @apply flex-wrap items-center; }
+  main h1 + div > .admin-field { @apply flex-1; flex-basis: 8rem; }
+  main h1 + div > .relative { @apply min-w-0 flex-1; }
+  main h1 + div:has(.admin-field) > button { @apply min-h-11; }
+}

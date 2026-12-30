@@ -1,0 +1,20 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Shubh Status: run Android with login config",
+			"type": "shell",
+			"command": "cd \"../shubh_status\" && flutter run --no-resident -d af602dfb --dart-define-from-file=auth.example.json",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Shubh Status: local backend (MongoDB 27019)",
+			"type": "shell",
+			"command": "cd backend && MONGODB_URI=mongodb://127.0.0.1:27019/shubh_status node dist/server.js",
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}
