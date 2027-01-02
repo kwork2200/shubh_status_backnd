@@ -14,13 +14,15 @@ const uploadRoot = path.resolve(process.cwd(), 'uploads');
 let s3: S3Client | null = null;
 
 function getS3(): S3Client | null {
-  if (!env.s3.bucket || !env.s3.accessKeyId || !env.s3.secretAccessKey) return null;
+  if (!env.s3.bucket) return null;
   if (!s3) {
     s3 = new S3Client({
       region: env.s3.region,
       endpoint: env.s3.endpoint || undefined,
       forcePathStyle: Boolean(env.s3.endpoint),
-      credentials: { accessKeyId: env.s3.accessKeyId, secretAccessKey: env.s3.secretAccessKey },
+      credentials: env.s3.accessKeyId && env.s3.secretAccessKey
+        ? { accessKeyId: env.s3.accessKeyId, secretAccessKey: env.s3.secretAccessKey }
+        : undefined,
     });
   }
   return s3;

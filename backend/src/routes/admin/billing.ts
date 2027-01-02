@@ -15,25 +15,28 @@ router.get('/subscriptions', async (req, res, next) => {
     );
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
-    const filter: any = {};
-    if (req.query.status) filter.status = req.query.status;
-    if (req.query.search) {
-      const users = await User.find({ $or: [{ name: new RegExp(String(req.query.search), 'i') }, { phone: new RegExp(String(req.query.search), 'i') }] }).select('_id').lean();
-      filter.user = { $in: users.map((u) => u._id) };
-    }
-    const [items, total] = await Promise.all([
-      Subscription.find(filter).populate('user plan').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
-      Subscription.countDocuments(filter),
+    const search = String(req.query.search || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = search ? { $or: ['name', 'phone', 'email'].map(field => ({ [field]: new RegExp(search, 'i') })) } : {};
+    const filters: Record<string, unknown> = {};
+    if (req.query.status) filters.status = req.query.status;
+    if (req.query.source) filters.source = req.query.source;
+    const [result] = await User.aggregate([
+      { $match: match },
+      { $sort: { createdAt: -1, _id: -1 } },
+      { $lookup: { from: Subscription.collection.name, localField: '_id', foreignField: 'user',
+        pipeline: [{ $sort: { createdAt: -1, _id: -1 } }, { $limit: 1 }], as: 'subscriptions' } },
+      { $set: { sub: { $first: '$subscriptions' } } },
+      { $project: { user: { id: '$_id', name: '$name', phone: '$phone', status: '$status' },
+        status: { $ifNull: ['$sub.status', 'none'] }, source: '$sub.source', planId: '$sub.plan',
+        productId: '$sub.revenueCatProductId', store: '$sub.revenueCatStore',
+        willRenew: { $cond: [{ $eq: ['$sub.status', 'expired'] }, false, '$sub.willRenew'] },
+        startedAt: '$sub.startedAt', expiresAt: '$sub.expiresAt' } },
+      { $match: filters },
+      { $facet: { count: [{ $count: 'total' }], items: [{ $skip: (page - 1) * limit }, { $limit: limit },
+        { $lookup: { from: 'plans', localField: 'planId', foreignField: '_id', as: 'plans' } },
+        { $set: { plan: { $first: '$plans' }, id: '$_id' } }, { $unset: ['plans', 'planId'] }] } },
     ]);
-    list(res, items.map((sub: any) => ({
-      id: String(sub._id),
-      user: sub.user ? { id: String(sub.user._id || sub.user), name: sub.user.name, phone: sub.user.phone, status: sub.user.status || 'active' } : undefined,
-      plan: sub.plan ? { id: String(sub.plan._id || sub.plan), name: sub.plan.name, period: sub.plan.period, price: sub.plan.price } : undefined,
-      status: sub.status,
-      source: sub.source,
-      startedAt: sub.startedAt,
-      expiresAt: sub.expiresAt,
-    })), page, total);
+    list(res, result.items, page, result.count[0]?.total || 0);
   } catch (error) {
     next(error);
   }
@@ -45,6 +48,7 @@ router.get('/payments', requireRole('super_admin'), async (req, res, next) => {
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
     const filter: any = {};
     if (req.query.status) filter.status = req.query.status;
+    if (req.query.source) filter.source = req.query.source;
     if (req.query.search) {
       const users = await User.find({ $or: [{ name: new RegExp(String(req.query.search), 'i') }, { phone: new RegExp(String(req.query.search), 'i') }] }).select('_id').lean();
       filter.user = { $in: users.map((u) => u._id) };

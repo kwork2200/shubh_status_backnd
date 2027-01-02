@@ -54,12 +54,17 @@ async function main() {
 
   await Plan.updateOne(
     { period: 'monthly' },
-    { $set: { name: L('Monthly Premium', 'मासिक प्रीमियम'), period: 'monthly', price: 0, currency: 'INR', trialDays: 3, benefits: { en: ['Photo cards', 'Name on card', 'Festival greetings'], hi: ['फोटो कार्ड', 'कार्ड पर नाम', 'त्योहार शुभकामनाएं'] }, active: true } },
+    { $set: { price: 99, currency: 'INR', trialDays: 3, revenueCatProductId: 'premium:monthly', active: true }, $setOnInsert: { name: L('Monthly Premium', 'मासिक प्रीमियम'), period: 'monthly', benefits: { en: ['Photo cards', 'Name on card', 'Festival greetings'], hi: ['फोटो कार्ड', 'कार्ड पर नाम', 'त्योहार शुभकामनाएं'] } } },
     { upsert: true }
   );
   await Plan.updateOne(
     { period: 'yearly' },
-    { $set: { name: L('Yearly Premium', 'वार्षिक प्रीमियम'), period: 'yearly', price: 0, currency: 'INR', trialDays: 3, benefits: { en: ['Everything in monthly', 'Best value'], hi: ['मासिक की सभी सुविधाएं', 'सबसे सस्ता'] }, active: true } },
+    { $set: { price: 499, currency: 'INR', trialDays: 3, revenueCatProductId: 'premium:yearly', active: true }, $setOnInsert: { name: L('Yearly Premium', 'वार्षिक प्रीमियम'), period: 'yearly', benefits: { en: ['Everything in monthly', 'Best value'], hi: ['मासिक की सभी सुविधाएं', 'सबसे सस्ता'] } } },
+    { upsert: true }
+  );
+  await Plan.updateOne(
+    { period: 'lifetime' },
+    { $setOnInsert: { name: L('Lifetime Premium', 'लाइफ़टाइम प्रीमियम'), period: 'lifetime', price: 99.99, currency: 'USD', trialDays: 0, revenueCatProductId: 'lifetime', benefits: { en: ['Lifetime Premium access'], hi: ['लाइफ़टाइम Premium सुविधा'] }, active: true } },
     { upsert: true }
   );
 
@@ -87,7 +92,7 @@ async function main() {
         minAppVersion: '1.0.0',
         forceUpdate: false,
         rateAppAfterShares: 3,
-        trialBanner: L('3-day free trial', '3 दिन का मुफ्त ट्रायल'),
+        trialBanner: L('Discover Premium', 'Premium देखें'),
       },
     },
     { upsert: true }

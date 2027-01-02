@@ -17,3 +17,4 @@ export * from './ShareEvent';
 export * from './AuditLog';
 export * from './NotificationTopic';
 export * from './UiString';
+export * from './RevenueCatWebhookEvent';

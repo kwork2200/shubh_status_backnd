@@ -1,5 +1,5 @@
 import { publishedGreetings } from '../../services/publication';
-import env from '../../config/env';
+import { sharePostLink } from '../../utils/postLink';
 import { Router } from 'express';
 import { Greeting, ShareEvent } from '../../models';
 import { hasPremium } from '../../services/subscriptionService';
@@ -29,7 +29,7 @@ router.post('/greetings/:id/share', requireUser, validate(shareSchema), async (r
     if (req.body.action === 'download') await Greeting.updateOne({ _id: greeting._id }, { $inc: { downloadCount: 1 } });
     const json = greetingJSON(greeting, req.lang || 'en');
     ok(res, {
-      shareUrl: (env.publicBaseUrl || req.protocol + '://' + req.get('host')).replace(/\/$/, '') + '/g/' + greeting._id,
+      shareUrl: sharePostLink(String(greeting._id)),
       imageUrl: json.imageUrl,
       photoUrl: premium ? req.user.photoUrl || undefined : undefined,
       name: premium ? req.user.name : undefined,

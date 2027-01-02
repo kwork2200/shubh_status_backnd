@@ -34,7 +34,7 @@ export async function activateSubscription(input: {
   userId: string;
   planId?: string;
   status?: 'trial' | 'active';
-  source?: 'razorpay' | 'manual' | 'trial';
+  source?: 'razorpay' | 'revenuecat' | 'manual' | 'trial';
   razorpaySubscriptionId?: string;
   razorpayPaymentId?: string;
   expiresAt?: Date;
@@ -109,7 +109,11 @@ export function paymentAdminJSON(payment: any) {
     amount: payment?.amount,
     currency: payment?.currency || 'INR',
     status: payment?.status,
+    source: payment?.source || 'razorpay',
     razorpayPaymentId: payment?.razorpayPaymentId || undefined,
+    revenueCatTransactionId: payment?.revenueCatTransactionId || undefined,
+    productId: payment?.revenueCatProductId || undefined,
+    store: payment?.store || undefined,
     createdAt: payment?.createdAt,
   };
 }

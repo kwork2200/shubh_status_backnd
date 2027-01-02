@@ -31,6 +31,7 @@ const endpoints: Array<{ method: 'get' | 'post' | 'patch' | 'put' | 'delete'; pa
   { method: 'post', path: '/api/v1/subscriptions', tag: 'Mobile Premium', summary: 'Create subscription', auth: 'user' },
   { method: 'post', path: '/api/v1/subscriptions/verify', tag: 'Mobile Premium', summary: 'Verify subscription', auth: 'user' },
   { method: 'get', path: '/api/v1/subscriptions/me', tag: 'Mobile Premium', summary: 'My subscription', auth: 'user' },
+  { method: 'post', path: '/api/v1/subscriptions/revenuecat/sync', tag: 'Mobile Premium', summary: 'Sync verified RevenueCat entitlement', auth: 'user' },
   { method: 'post', path: '/api/v1/subscriptions/cancel', tag: 'Mobile Premium', summary: 'Cancel subscription', auth: 'user' },
   { method: 'post', path: '/api/v1/devices', tag: 'Mobile Notifications', summary: 'Register device', auth: 'user' },
   { method: 'get', path: '/api/v1/me/notification-settings', tag: 'Mobile Notifications', summary: 'Notification settings', auth: 'user' },

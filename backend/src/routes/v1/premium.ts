@@ -8,6 +8,7 @@ import { validate } from '../../middleware/validate';
 import { createSubscriptionSchema, verifySubscriptionSchema } from '../../validators';
 import { ok } from '../../utils/response';
 import { planJSON, subscriptionJSON } from '../../utils/serializers';
+import { syncRevenueCatCustomer } from '../../services/revenueCatService';
 
 const router = Router();
 
@@ -61,6 +62,15 @@ router.post('/subscriptions/verify', requireUser, validate(verifySubscriptionSch
 router.get('/subscriptions/me', requireUser, async (req, res, next) => {
   try {
     ok(res, await subscriptionForUser(String(req.user._id), req.lang || 'en'));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/subscriptions/revenuecat/sync', requireUser, async (req, res, next) => {
+  try {
+    // The App User ID comes only from the verified Shubh Status session, never the request body.
+    ok(res, await syncRevenueCatCustomer(String(req.user._id)));
   } catch (error) {
     next(error);
   }

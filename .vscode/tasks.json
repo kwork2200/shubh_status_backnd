@@ -4,7 +4,7 @@
 		{
 			"label": "Shubh Status: run Android with login config",
 			"type": "shell",
-			"command": "cd \"../shubh_status\" && flutter run --no-resident -d af602dfb --dart-define-from-file=auth.example.json",
+			"command": "cd \"../shubh_status\" && flutter run --no-resident -d af602dfb --dart-define-from-file=auth.local.json",
 			"args": [],
 			"isBackground": false,
 			"problemMatcher": []

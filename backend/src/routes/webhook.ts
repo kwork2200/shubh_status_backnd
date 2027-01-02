@@ -5,8 +5,25 @@ import { verifyWebhookSignature } from '../services/razorpayService';
 import { ok } from '../utils/response';
 import { ApiError } from '../utils/errors';
 import { logger } from '../config/logger';
+import { processRevenueCatWebhook, verifyRevenueCatWebhookAuthorization } from '../services/revenueCatService';
 
 const router = Router();
+
+router.post('/revenuecat', async (req, res, next) => {
+  try {
+    const authorization = String(req.headers.authorization || '');
+    if (!verifyRevenueCatWebhookAuthorization(authorization)) {
+      throw new ApiError(401, 'INVALID_REVENUECAT_WEBHOOK', 'Invalid RevenueCat webhook authorization');
+    }
+    const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
+    const payload = JSON.parse(raw.toString('utf8'));
+    const result = await processRevenueCatWebhook(payload);
+    logger.info({ event: payload?.event?.type, eventId: payload?.event?.id, ...result }, 'RevenueCat webhook processed');
+    ok(res, { received: true, ...result });
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.post('/razorpay', async (req, res, next) => {
   try {

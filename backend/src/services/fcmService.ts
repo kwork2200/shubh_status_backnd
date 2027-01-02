@@ -12,8 +12,13 @@ function init() {
     initialized = true;
     return;
   }
-  if (env.firebase.serviceAccountPath && fs.existsSync(env.firebase.serviceAccountPath)) {
-    const serviceAccount = JSON.parse(fs.readFileSync(env.firebase.serviceAccountPath, 'utf8'));
+  // Elastic Beanstalk resolves the Secrets Manager ARN to the full JSON value.
+  const inline = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+  if (inline || (env.firebase.serviceAccountPath && fs.existsSync(env.firebase.serviceAccountPath))) {
+    const serviceAccount = JSON.parse(inline || fs.readFileSync(env.firebase.serviceAccountPath, 'utf8'));
+    if (!serviceAccount.project_id || (env.firebase.projectId && serviceAccount.project_id !== env.firebase.projectId)) {
+      throw new Error('Firebase project mismatch');
+    }
     admin.initializeApp({ credential: admin.credential.cert(serviceAccount), projectId: env.firebase.projectId || serviceAccount.project_id });
     initialized = true;
     return;
@@ -52,7 +57,13 @@ export function cardContent(title: string, body: string, data: Record<string, st
 export async function sendPushToTokens(tokens: string[], title: string, body: string, data: Record<string, string> = {}, card = false) {
   const valid = tokens.filter(Boolean);
   if (!valid.length) return { sent: 0 };
-  init();
+  try {
+    init();
+  } catch {
+    // Never log JSON parse errors: their messages may contain private key data.
+    logger.error('Firebase initialization failed; check service account and project ID');
+    return { sent: 0 };
+  }
   if (!initialized || !admin.apps.length) {
     logger.debug({ title, recipients: valid.length }, 'FCM not configured; push skipped');
     return { sent: 0 };

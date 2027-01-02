@@ -88,12 +88,13 @@ export const greetingSchema = z.object({
 
 export const planSchema = z.object({
   name: localized,
-  period: z.enum(['monthly', 'yearly']),
+  period: z.enum(['monthly', 'yearly', 'lifetime']),
   price: z.number().min(0),
   currency: z.string().length(3).default('INR'),
   trialDays: z.number().int().min(0).default(0),
   benefits: localizedArray,
   razorpayPlanId: z.string().nullable().optional(),
+  revenueCatProductId: z.string().trim().max(200).nullable().optional(),
   active: z.boolean().optional(),
 });
 

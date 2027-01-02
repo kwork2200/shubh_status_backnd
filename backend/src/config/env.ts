@@ -31,6 +31,11 @@ const env = {
     keySecret: process.env.RAZORPAY_KEY_SECRET || '',
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
   },
+  revenueCat: {
+    secretApiKey: process.env.REVENUECAT_SECRET_API_KEY || '',
+    webhookAuthorization: process.env.REVENUECAT_WEBHOOK_AUTHORIZATION || '',
+    entitlementId: process.env.REVENUECAT_ENTITLEMENT_ID || 'shubh_status_pro',
+  },
   s3: {
     endpoint: process.env.S3_ENDPOINT || '',
     region: process.env.S3_REGION || 'ap-south-1',

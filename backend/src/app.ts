@@ -1,4 +1,5 @@
 import express from 'express';
+import { playPackage, playPostLink } from './utils/postLink';
 import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
@@ -28,13 +29,20 @@ export function createApp() {
     setHeaders: (res) => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
   }));
 
+  app.get('/.well-known/assetlinks.json', (_req, res) => {
+    const fingerprints = (process.env.ANDROID_APP_LINK_SHA256 || '').split(',')
+      .map(value => value.trim()).filter(value => /^(?:[a-f0-9]{2}:){31}[a-f0-9]{2}$/i.test(value));
+    res.json(fingerprints.length ? [{
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: { namespace: 'android_app', package_name: playPackage, sha256_cert_fingerprints: fingerprints },
+    }] : []);
+  });
+
+  // Verified Android App Links open in the installed app before reaching this route.
   app.get('/g/:id', (req, res) => {
     const id = req.params.id;
     if (!/^[0-9a-f]{24}$/i.test(id)) { res.sendStatus(404); return; }
-    const pkg = 'com.vapronix.shubhstatus.ai.video.photo.wishes.status.maker';
-    const store = 'https://play.google.com/store/apps/details?id=' + pkg;
-    const link = 'intent://post/' + id + '#Intent;scheme=shubhstatus;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
-    res.type('html').send('<meta name="viewport" content="width=device-width,initial-scale=1"><title>Shubh Status</title><h1>Shubh Status</h1><p><a href="' + link + '">Open shared greeting</a></p><a href="' + store + '">Get the app on Google Play</a>');
+    res.redirect(302, playPostLink(id));
   });
 
   app.get('/health', (_req, res) => res.json({ success: true, data: { status: 'ok' } }));

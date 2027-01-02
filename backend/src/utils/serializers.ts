@@ -45,6 +45,11 @@ export function subscriptionJSON(subscription: any, _lang = 'en') {
     planId: subscription.plan ? idOf(subscription.plan) : undefined,
     trialEndsAt: subscription.status === 'trial' ? subscription.expiresAt : undefined,
     expiresAt: subscription.expiresAt || undefined,
+    source: subscription.source || undefined,
+    productId: subscription.revenueCatProductId || undefined,
+    store: subscription.revenueCatStore || undefined,
+    willRenew: subscription.willRenew ?? undefined,
+    entitlementId: subscription.revenueCatEntitlementId || undefined,
   };
 }
 
@@ -90,6 +95,7 @@ export function planJSON(plan: any, lang = 'en') {
     trialDays: plan?.trialDays ?? 0,
     benefits: localizeArray(plan?.benefits, lang),
     razorpayPlanId: plan?.razorpayPlanId || undefined,
+    revenueCatProductId: plan?.revenueCatProductId || undefined,
     active: Boolean(plan?.active),
   };
 }
@@ -103,6 +109,10 @@ export function paymentJSON(payment: any) {
     currency: payment?.currency || 'INR',
     status: payment?.status,
     razorpayPaymentId: payment?.razorpayPaymentId || undefined,
+    source: payment?.source || 'razorpay',
+    revenueCatTransactionId: payment?.revenueCatTransactionId || undefined,
+    productId: payment?.revenueCatProductId || undefined,
+    store: payment?.store || undefined,
     createdAt: payment?.createdAt,
   };
 }
